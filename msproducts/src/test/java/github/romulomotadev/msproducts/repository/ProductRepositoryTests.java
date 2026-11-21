@@ -107,7 +107,7 @@ public class ProductRepositoryTests {
         Assertions.assertEquals(result.getContent().getFirst().getName(), product.getName());
     }
 
-    // BUSCA PRODUTOS POR NOME IGNORANDO MINUSCULAS E MAIÚSCULAS
+    // BUSCA PRODUTOS POR STATUS ATIVO
     @Test
     @DisplayName("Busca todos produto por status e retorna produto ativos")
     void findAllProductsStatusShouldReturnActiveProducts(){
