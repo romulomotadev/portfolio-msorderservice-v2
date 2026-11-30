@@ -25,6 +25,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -45,6 +46,12 @@ public class ProductIntegrationTests {
     private ProductRepository productRepository;
     @Autowired
     private CategoryRepository categoryRepository;
+
+    /* Necessario, pois as configurações de segurança estão exclusivamente nos
+    profiles dev e prod. Consequentemente, o profile test não possui as propriedades
+    necessárias para a criação automática do JwtDecoder */
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @MockitoBean
     private KeycloakJwtConverter keycloakJwtConverter;

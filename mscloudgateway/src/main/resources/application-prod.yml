@@ -1,0 +1,18 @@
+spring:
+  # SECURITY
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/PORTFOLIO_REALM
+          jwk-set-uri: http://keycloak:8080/realms/PORTFOLIO_REALM/protocol/openid-connect/certs
+
+# SERVER
+server:
+  port: 8080
+
+# EUREKA
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka:8761/eureka

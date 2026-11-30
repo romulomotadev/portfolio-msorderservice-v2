@@ -2,9 +2,10 @@ spring:
   application:
     name: mseurekaserver
 
-server:
-  port: 8761
+  profiles:
+    default: dev
 
+# EUREKA
 eureka:
   client:
     register-with-eureka: false

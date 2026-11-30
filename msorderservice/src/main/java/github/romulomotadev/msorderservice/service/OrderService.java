@@ -62,6 +62,7 @@ public class OrderService {
     //============ GET ORDER SERVICE ===============//
 
     // BUSCA ORDEM POR ID
+    @Transactional(readOnly = true)
     public OrderDto findById(Long id) {
         Order order = orderRepository.findById(id).orElseThrow(
                 ()-> new ResourceNotFoundException("Order not found with id: " + id));
@@ -69,18 +70,21 @@ public class OrderService {
     }
 
     // BUSCA TODAS ORDENS
+    @Transactional(readOnly = true)
     public Page<OrderDto> findAll(Pageable pageable) {
         Page<Order> orders = orderRepository.findAll(pageable);
         return orders.map(OrderDto::new);
     }
 
     // BUSCA TODAS AS ORDEM PELO STATUS
+    @Transactional(readOnly = true)
     public Page<OrderDto> findByStatus(String status, Pageable pageable) {
         Page<Order> ordersStatus = orderRepository.findByStatus(status, pageable);
         return ordersStatus.map(OrderDto::new);
     }
 
     // BUSCA TODAS AS ORDENS DO CLIENTE PELO NOME DO CLIENTE
+    @Transactional(readOnly = true)
     public Page<OrderDto> findByClient(String clientName, Pageable pageable) {
         Page<Order> ordersClient = orderRepository.findByClient(clientName, pageable);
         return ordersClient.map(OrderDto::new);
