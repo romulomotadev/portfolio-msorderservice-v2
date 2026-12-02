@@ -21,7 +21,6 @@ public class OrderDto {
 
     private Long id;
     private String clientName;
-    @NotBlank(message = "Client Document is required")
     private String clientDocument;
     private LocalDateTime creationDate;
 

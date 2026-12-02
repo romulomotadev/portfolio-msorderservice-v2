@@ -356,7 +356,7 @@ public class OrderControllerTests {
 
         // PREPARA - DTO INVÁLIDO
         orderDto.setClientDocument(null);
-        String jsonBodyInvalido = objectMapper.writeValueAsString(orderDto);
+        String jsonBodyInvalido = objectMapper.writeValueAsString(orderDto.getOrderItem());
 
         //EXECUTA - CHAMADA DO ENDPOINT
         ResultActions resultActions =

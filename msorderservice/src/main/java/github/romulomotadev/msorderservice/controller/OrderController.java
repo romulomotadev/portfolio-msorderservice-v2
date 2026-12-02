@@ -2,6 +2,7 @@ package github.romulomotadev.msorderservice.controller;
 
 import github.romulomotadev.msorderservice.dto.ClientDataResponseDTO;
 import github.romulomotadev.msorderservice.dto.OrderDto;
+import github.romulomotadev.msorderservice.dto.OrderStatusDto;
 import github.romulomotadev.msorderservice.dto.ProductDataResponseDTO;
 import github.romulomotadev.msorderservice.service.OrderService;
 import jakarta.validation.Valid;
@@ -78,5 +79,12 @@ public class OrderController {
         return ResponseEntity.created(uri).body(dto);
     }
 
+    //============ PUT ===============//
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<OrderStatusDto> updateOrderStatus(@PathVariable Long id , @Valid @RequestBody OrderStatusDto orderStatusDto){
+        OrderStatusDto dto = orderService.updateStatus(id, orderStatusDto);
+        return ResponseEntity.ok().body(dto);
+    }
 
 }

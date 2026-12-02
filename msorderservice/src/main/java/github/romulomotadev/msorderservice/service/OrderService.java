@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 
 @Service
@@ -148,4 +149,19 @@ public class OrderService {
         return new OrderDto(savedOrder);
     }
 
+
+    //============ PUT ===============//
+
+    @Transactional
+    public OrderStatusDto updateStatus(Long id, OrderStatusDto orderStatusDto) {
+
+        Order order = orderRepository.findById(id).orElseThrow(
+                ()-> new ResourceNotFoundException("Order not found with id: " + id)
+        );
+
+        order.setRequestStatus(orderStatusDto.getStatus());
+
+        orderRepository.save(order);
+        return new OrderStatusDto(order);
+    }
 }
