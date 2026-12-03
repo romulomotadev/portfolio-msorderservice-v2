@@ -177,7 +177,7 @@ public class ProductServiceTests {
             productService.update(nonExistingId, productDto));
     }
 
-    //SAVE CATEGORIA NAO EXISTENTE
+    //UPDATE CATEGORIA NAO EXISTENTE
     @Test
     @DisplayName("update deve lançar ResourceNotFoundException quando a categoria não existe")
     void updateShouldThrowResourceNotFoundExceptionWhenCategoryNotFound() {

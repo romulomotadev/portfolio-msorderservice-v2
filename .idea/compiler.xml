@@ -9,7 +9,7 @@
         <module name="mseurekaserver" />
         <module name="mscloudgateway" />
       </profile>
-      <profile name="Annotation profile for msproducts" enabled="true">
+      <profile name="Annotation profile for msclients" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />

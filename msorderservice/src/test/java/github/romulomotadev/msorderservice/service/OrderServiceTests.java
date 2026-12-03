@@ -3,6 +3,7 @@ package github.romulomotadev.msorderservice.service;
 import feign.FeignException;
 import github.romulomotadev.msorderservice.dto.*;
 import github.romulomotadev.msorderservice.entities.Order;
+import github.romulomotadev.msorderservice.entities.RequestStatus;
 import github.romulomotadev.msorderservice.exception.exceptions.ResourceNotFoundException;
 import github.romulomotadev.msorderservice.repository.OrderRepository;
 import github.romulomotadev.msorderservice.response.ClientResponse;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +46,7 @@ public class OrderServiceTests {
     @Mock
     private ProductResponse productResponse;
 
+
     private String documentExisting;
     private String documentNotExisting;
     private String productNameExisting;
@@ -62,6 +65,7 @@ public class OrderServiceTests {
     private ProductResponseDto productResponseDto;
     private Order order;
     private OrderDto orderDto;
+    private OrderStatusDto orderStatusDto;
 
 
     @BeforeEach
@@ -83,6 +87,8 @@ public class OrderServiceTests {
 
         order = createOrder();
         orderDto = new OrderDto(order);
+        orderStatusDto = new OrderStatusDto(order);
+
         pageOrder = new PageImpl<>(List.of(order));
         pageOrderDto = new PageImpl<>(List.of(orderDto));
         pageEmpty = new PageImpl<>(List.of());
@@ -282,9 +288,11 @@ public class OrderServiceTests {
     @DisplayName("createOrder lança deve lançar Resource Not Found Exception quando documento cliente não existir")
     void createOrderShouldThrowResourceNotFoundExceptionWhenDocumentClientDoesNotExist() {
 
+        //PREPARAR
         when(clientResponse.findByPersonDocument(anyString()))
                 .thenReturn(ResponseEntity.<ClientResponseDto>ok(null));
 
+        // EXECUTA + VERIFICA
         assertThrows(ResourceNotFoundException.class, () ->
                 orderService.createOrder(orderDto)
         );
@@ -294,6 +302,45 @@ public class OrderServiceTests {
     }
 
 
+    //============ PUT ===============//
 
+    @Test
+    @DisplayName("updateStatus deve atualizar e retornar OrderStatusDto")
+    void updateStatusShouldReturnStatusDtoWhenStatusExists() {
 
+        // PREPARA
+        order.setRequestStatus(RequestStatus.CREATED);
+        orderStatusDto.setStatus(RequestStatus.PROCESSING);
+
+        when(orderRepository.findById(orderIdExisting)).thenReturn(Optional.of(order));
+        when(orderRepository.save(any(Order.class))).thenReturn(order);
+
+        // EXECUTA
+        OrderStatusDto result = orderService.updateStatus(orderIdExisting, orderStatusDto);
+
+        // VALIDA
+        assertNotNull(result);
+        assertEquals(RequestStatus.PROCESSING, result.getStatus());
+        assertEquals(RequestStatus.PROCESSING, order.getRequestStatus());
+
+        verify(orderRepository, times(1)).findById(orderIdExisting);
+        verify(orderRepository, times(1)).save(order);
+    }
+
+    // ID NAO EXISTENTE
+    @Test
+    @DisplayName("updateStatus deve lançar exceção quando ID não existir")
+    void updateStatusShouldThrowExceptionWhenIdDoesNotExist() {
+
+        // PREPARA
+        when(orderRepository.findById(orderIdNotExisting)).thenReturn(Optional.empty());
+
+        // EXECUTA + VALIDA
+        assertThrows(ResourceNotFoundException.class, () ->
+                orderService.updateStatus(
+                        orderIdNotExisting, orderStatusDto));
+
+        verify(orderRepository, times(1)).findById(orderIdNotExisting);
+        verify(orderRepository, never()).save(any());
+    }
 }

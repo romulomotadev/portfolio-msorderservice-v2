@@ -24,6 +24,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,10 +32,10 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -374,5 +375,39 @@ public class OrderControllerTests {
         //VERIFICAÇÃO
         Mockito.verify(orderService, Mockito.never())
                 .createOrder(ArgumentMatchers.any());
+    }
+
+
+    //============ PUT ===============//
+
+    // STATUS NAO EXISTENTE
+    @Test
+    @DisplayName("updateStatus deve retornar 400 quando status for inválido")
+    void updateStatusShouldReturnBadRequestWhenStatusIsInvalid()
+            throws Exception {
+
+        // PREPARA
+        String json = """
+            {
+                "status": "TEST"
+            }
+            """;
+
+        ResultActions resultActions =
+                mockMvc.perform(put("/orders/{id}/status", existingId)
+                        .with(jwt().authorities(
+                                new SimpleGrantedAuthority("ORDER_WRITE")
+                        ))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json));
+
+        //VALIDAÇÃO - STATUS HTTP
+        resultActions.andExpect(status().isBadRequest())
+                .andExpect(result -> assertInstanceOf(
+                        HttpMessageNotReadableException.class,
+                        result.getResolvedException()));
+
+        //VERIFICAÇÃO
+        Mockito.verifyNoInteractions(orderService);
     }
 }
