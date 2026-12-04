@@ -5,6 +5,7 @@
 ![Keycloak](https://img.shields.io/badge/Keycloak-OAuth2-red)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
 ![Status](https://img.shields.io/badge/Status-Functional-green)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 # 📦 Order Service System
 

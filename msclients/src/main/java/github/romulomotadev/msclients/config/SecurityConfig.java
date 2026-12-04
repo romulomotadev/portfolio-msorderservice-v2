@@ -1,6 +1,7 @@
 package github.romulomotadev.msclients.config;
 
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -13,7 +14,7 @@ import org.springframework.http.HttpMethod;
 /* Regras que cada requisição HTTP deve seguir antes de chegar aos controllers */
 @Configuration
 @EnableWebSecurity // Habilita a integração da configuração do Spring Security com a aplicação web
-@Data
+@RequiredArgsConstructor
 public class SecurityConfig {
 
     //Injetando conversor JWT
@@ -41,6 +42,15 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+
+                        //Autorizações Swagger
+                        .requestMatchers(
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
 
                         //Autorizações por metodo http
                         /*Descrição ex. Se a requisição for GET e estiver em /clients/**, o usuário
