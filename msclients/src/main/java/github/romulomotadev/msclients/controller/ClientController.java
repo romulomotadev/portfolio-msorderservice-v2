@@ -50,7 +50,6 @@ public class ClientController {
     //================== GET ====================
 
     //BUSCA POR ID
-    @GetMapping("/{id}")
     @Operation(
             summary = "Buscar cliente por ID.",
             description = "Retorna um cliente com base no ID informado.",
@@ -60,6 +59,7 @@ public class ClientController {
                     @ApiResponse(description = "Autenticação ausente ou inválida", responseCode = "401"),
                     @ApiResponse(description = "Permissão insuficiente para executar a operação", responseCode = "403"),
             })
+    @GetMapping("/{id}")
     public ResponseEntity<ClientDto> findById(@PathVariable Long id) {
         ClientDto client = clientService.findById(id);
         return ResponseEntity.ok().body(client);
@@ -99,7 +99,6 @@ public class ClientController {
 
     //================== DELETE ====================
 
-    @DeleteMapping("/{id}")
     @Operation(
             summary = "Excluir cliente por ID.",
             description = "Exclui um cliente com base no ID informado.",
@@ -109,6 +108,7 @@ public class ClientController {
                     @ApiResponse(description = "Autenticação ausente ou inválida", responseCode = "401"),
                     @ApiResponse(description = "Permissão insuficiente para executar a operação", responseCode = "403"),
             })
+    @DeleteMapping("/{id}")
     public ResponseEntity<ClientDto> delete(@PathVariable Long id) {
         clientService.delete(id);
         return ResponseEntity.noContent().build();
