@@ -41,6 +41,15 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
 
+                        //Autorizações Swagger
+                        .requestMatchers(
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
+
                         //Autorizações por metodo http
                         /*Descrição ex. Se a requisição for GET e estiver em /clients/**, o usuário
                          precisa possuir a authority CLIENT_READ "No Keycloak"*/

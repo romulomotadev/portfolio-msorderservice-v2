@@ -17,7 +17,7 @@ public class CategoryDto {
             accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
-    @Schema(description = "Nome da categoria", example = "Periféricos")
+    @Schema(description = "Nome da categoria", example = "Processador")
     @NotBlank(message = "Name is required")
     private String name;
 

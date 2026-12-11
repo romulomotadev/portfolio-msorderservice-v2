@@ -16,7 +16,7 @@ public class ProductMinDto {
             accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
-    @Schema(description = "Nome do produto", example = "Processador I5 12400F")
+    @Schema(description = "Nome do produto", example = "I5 12400F")
     @NotBlank(message = "Name is required")
     private String name;
 
