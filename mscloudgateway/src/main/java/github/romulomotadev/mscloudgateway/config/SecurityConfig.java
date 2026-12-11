@@ -22,6 +22,21 @@ public class SecurityConfig {
 
                 //Definir quais requisições são autorizadas.
                 .authorizeExchange(exchange -> exchange
+
+                        // SWAGGER / OPENAPI
+                        .pathMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml",
+
+                                // DOCUMENTAÇÃO DOS MICROSSERVIÇOS
+                                "/msclients/v3/api-docs",
+                                "/msproducts/v3/api-docs",
+                                "/msorderservice/v3/api-docs"
+                        ).permitAll()
+
                         .anyExchange().authenticated() //Qualquer requisição que passar pelo Gateway precisa estar autenticada.
                 )
 

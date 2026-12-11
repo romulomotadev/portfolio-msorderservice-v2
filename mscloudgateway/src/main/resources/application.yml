@@ -23,3 +23,18 @@ eureka:
 
   instance:
     instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+
+# SWAGGER / OPENAPI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html # Define o endereço de acesso ao Swagger
+    disable-swagger-default-url: true # Desabilita a API de exemplo padrao
+    urls: # Define as documentacoes disponiveis
+      - name: Clients Service API # Nome exibido no seletor do Swagger
+        url: /msclients/v3/api-docs # Endereco da documentacao OpenAPI do microsservico
+
+      - name: Products Service API
+        url: /msproducts/v3/api-docs
+
+      - name: Order Service API
+        url: /msorderservice/v3/api-docs

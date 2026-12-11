@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import io.swagger.v3.oas.models.servers.Server;
 
 
 @Configuration
@@ -22,6 +23,15 @@ public class OpenAPIConfig {
     @Bean
     public OpenAPI productsAPI() {
         return new OpenAPI()
+                // Definindo explicitamente os servidores disponíveis no Swagger
+                .addServersItem(new Server()
+                        .url("/msproducts")
+                        .description("API Gateway"))
+                // Possibilidade de testar diretamente pelo Swagger individual do microsserviço
+                .addServersItem(new Server()
+                        .url("/")
+                        .description("Direct Service"))
+
                 .info(new Info()
                         .title("Products Service API")
                         .description("API de gerenciamento de produtos, categorias e estoque")
