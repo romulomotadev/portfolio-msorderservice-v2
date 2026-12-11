@@ -6,6 +6,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
 ![Status](https://img.shields.io/badge/Status-Functional-green)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-green)
 
 # 📦 Order Service System
 
@@ -42,6 +43,8 @@ automatizados e conteinerização.
 - Configuração de ambientes DEV e PROD.
 - Testes automatizados.
 - Conteinerização com Docker e Docker Compose.
+- Documentação interativa das APIs centralizada no API Gateway.
+- Tratamento de falhas na comunicação entre microsserviços.
 
 ---
 
@@ -63,7 +66,8 @@ automatizados e conteinerização.
 | Infraestrutura | Docker, Docker Compose |
 | Build | Maven |
 | Versionamento | Git, GitHub |
-| Testes manuais | Postman |
+| Testes manuais | Postman, Swagger UI |
+| Documentação | Swagger UI, OpenAPI 3, SpringDoc |
 
 ---
 
@@ -81,7 +85,7 @@ descoberta de serviços, roteamento e segurança.
 | Products Service | Gerenciamento de produtos e estoque |
 | Order Service | Gerenciamento de ordens de serviço |
 | Eureka Server | Registro e descoberta de serviços |
-| API Gateway | Roteamento e centralização do acesso |
+| API Gateway | Roteamento, centralização do acesso e documentação das APIs |
 | Keycloak | Autenticação e autorização |
 | PostgreSQL | Persistência de dados |
 
@@ -95,6 +99,16 @@ A descoberta dos serviços é realizada através do
 Netflix Eureka, evitando a necessidade de configurar
 endereços fixos para a comunicação entre as APIs.
 
+### Tratamento de falhas na comunicação
+
+O Order Service possui tratamento centralizado das
+exceções do OpenFeign, permitindo retornar respostas
+HTTP padronizadas em situações como:
+
+- Recursos não encontrados em serviços externos (404).
+- Falhas na comunicação com serviços externos (502).
+- Indisponibilidade de serviços (503).
+- Timeout de comunicação (504).
 ---
 
 ## 📐 Arquitetura e modelagem
@@ -254,6 +268,7 @@ docker compose down
 - API Gateway: http://localhost:8080
 - Eureka Dashboard: http://localhost:8761
 - Keycloak: http://localhost:8081
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
 
 ---
 
@@ -285,10 +300,39 @@ Service está prevista como melhoria futura.
 
 ## 📋 Documentação das APIs
 
-A documentação técnica está sendo desenvolvida
-para facilitar a compreensão e utilização do sistema.
+A documentação das APIs foi implementada utilizando Swagger UI, OpenAPI 3 e SpringDoc, permitindo consultar e testar os endpoints de forma interativa.
 
-- [ ] Documentação interativa com Swagger/OpenAPI.
+### Swagger centralizado
+
+O API Gateway disponibiliza uma interface centralizada para acesso à documentação dos três microsserviços.
+
+**Acesso:** http://localhost:8080/swagger-ui/index.html
+
+A interface permite selecionar a API desejada, realizar autenticação utilizando Bearer Token (JWT) e executar requisições através do API Gateway.
+
+### Documentação individual
+
+| Microsserviço | Swagger UI |
+|---|---|
+| Clients Service | [Acessar](http://localhost:8082/swagger-ui/index.html) |
+| Products Service | [Acessar](http://localhost:8083/swagger-ui/index.html) |
+| Order Service | [Acessar](http://localhost:8084/swagger-ui/index.html) |
+
+### Recursos documentados
+
+- Endpoints REST e suas operações.
+- Parâmetros de requisição.
+- DTOs e exemplos de dados.
+- Códigos de resposta HTTP.
+- Autenticação utilizando JWT.
+- Paginação e filtros.
+- Respostas de erro.
+
+### Progresso da documentação
+
+- [x] Documentação interativa com Swagger/OpenAPI.
+- [x] Centralização do Swagger no API Gateway.
+- [x] Validação do Swagger nos ambientes DEV e PROD.
 - [ ] Diagramas de arquitetura.
 - [ ] Diagramas de modelagem de dados.
 - [ ] Disponibilização das collections do Postman.
@@ -345,6 +389,11 @@ de maior escala.
 
 ## 🚀 Roadmap
 
+- [x] Tratamento de exceções do OpenFeign.
+- [x] Documentação Swagger/OpenAPI.
+- [x] Centralização do Swagger no API Gateway.
+- [x] Validação do Swagger nos ambientes DEV e PROD.
+
 ### Implementação
 
 - [x] Clients Service.
@@ -360,10 +409,13 @@ de maior escala.
 - [x] Configuração dos perfis DEV e PROD.
 - [x] Validação manual dos ambientes.
 
+
 ### Próximas etapas
 
+- [ ] Documentação individual dos microsserviços.
+- [ ] Diagrama de arquitetura.
+- [ ] Diagramas de modelagem de dados.
 - [ ] Finalização da documentação técnica.
-- [ ] Documentação Swagger/OpenAPI.
 - [ ] Deploy na AWS.
 
 ### Melhorias futuras
