@@ -527,15 +527,27 @@ No ambiente Docker local, os bancos compartilham uma mesma instância PostgreSQL
 
 ---
 
-## 👨‍💻 Autor
+## ▶️ Executando o projeto
 
-**Rômulo Mota**
+Para executar o microsserviço juntamente com os demais componentes da arquitetura, consulte as instruções disponíveis no README principal do projeto.
 
-Desenvolvedor Backend Java Júnior, com foco em Java, Spring Boot, APIs REST e microsserviços.
-
-- [LinkedIn](https://linkedin.com/in/romulomotadev)
-- [GitHub](https://github.com/romulomotadev)
+[Voltar ao README principal](../README.md)
 
 ---
 
-[⬅ Voltar ao projeto principal](../README.md)
+## 👨‍💻 Autor
+
+**Romulo Mota**
+
+Desenvolvedor Backend Java
+
+- GitHub: https://github.com/romulomotadev
+- LinkedIn: https://www.linkedin.com/in/romulomotadev/
+
+---
+
+## 📄 Licença
+
+Este projeto está licenciado sob a licença MIT.
+
+[Consultar licença](../LICENSE)
