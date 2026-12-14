@@ -6,6 +6,7 @@ import github.romulomotadev.msproducts.entities.Stock;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -20,11 +21,12 @@ public class StockDto {
 
     @Schema(description = "Quantidade de produto no estoque", example = "100")
     @NotNull(message = "Quantity is required")
-    @Positive(message = "Quantity must be positive")
+    @PositiveOrZero(message = "Quantity must be zero or positive")
     private Integer quantity;
 
     @Schema(description = "Quantidade minima de produto no estoque", example = "10")
-    @Positive(message = "Minimum quantity must be positive")
+    @NotNull(message = "Minimum quantity is required")
+    @PositiveOrZero(message = "Minimum quantity must be zero or positive")
     private Integer minQuantity;
 
 

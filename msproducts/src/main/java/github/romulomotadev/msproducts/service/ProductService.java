@@ -80,6 +80,7 @@ public class ProductService {
     }
 
     // BUSCA TODOS OS PRODUTOS
+    @Transactional(readOnly = true)
     public Page<ProductDto> findAll(Pageable pageable) {
         Page<Product> products = productRepository.findAll(pageable);
         return products.map(ProductDto::new);

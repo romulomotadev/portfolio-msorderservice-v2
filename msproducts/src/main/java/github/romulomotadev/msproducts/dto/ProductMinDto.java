@@ -29,6 +29,7 @@ public class ProductMinDto {
     private String sku;
 
     @Schema(description = "Valor do produto", example = "699.00")
+    @NotNull(message = "Price is required")
     @Positive(message = "Price must be positive")
     private Double price;
 
@@ -37,6 +38,8 @@ public class ProductMinDto {
     private Boolean active;
 
     @Schema(description = "Id da categoria do produto", example = "1")
+    @NotNull(message = "Category is required")
+    @Positive(message = "Category ID must be positive")
     private Long categoryId;
 
     public ProductMinDto(Product entity) {
