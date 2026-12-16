@@ -535,19 +535,20 @@ Para executar o microsserviço juntamente com os demais componentes da arquitetu
 
 ---
 
+## 📄 Licença
+
+Este projeto está licenciado sob a licença MIT.
+
+[Consultar licença](../LICENSE)
+
+---
+
 ## 👨‍💻 Autor
 
-**Romulo Mota**
+**Rômulo Mota**
 
 Desenvolvedor Backend Java
 
 - GitHub: https://github.com/romulomotadev
 - LinkedIn: https://www.linkedin.com/in/romulomotadev/
 
----
-
-## 📄 Licença
-
-Este projeto está licenciado sob a licença MIT.
-
-[Consultar licença](../LICENSE)
