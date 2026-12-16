@@ -4,47 +4,33 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue)
 ![Keycloak](https://img.shields.io/badge/Keycloak-OAuth2-red)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
-![Status](https://img.shields.io/badge/Status-Functional-green)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-green)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 # 📦 Order Service System
 
 ## 📌 Sobre o projeto
 
-Sistema backend para gerenciamento de clientes, produtos,
-estoque e ordens de serviço, desenvolvido utilizando
-Java, Spring Boot e arquitetura de microsserviços.
+Sistema backend para gerenciamento de clientes, produtos, estoque e ordens de serviço, desenvolvido com Java, Spring Boot e arquitetura de microsserviços.
 
-O projeto tem como objetivo demonstrar a aplicação prática
-de conceitos de desenvolvimento backend, integração entre
-serviços, segurança, persistência de dados, testes
-automatizados e conteinerização.
+O projeto demonstra a aplicação prática de conceitos de desenvolvimento backend, integração entre serviços, segurança, persistência de dados, testes automatizados, documentação de APIs e conteinerização.
 
-> **Status do projeto:** aplicação funcional, com ambientes
-> DEV e PROD validados localmente. Documentação técnica
-> em desenvolvimento e deploy na AWS planejado.
+> **Status:** aplicação funcional, com ambientes DEV e PROD validados localmente. Documentação das APIs e dos microsserviços concluída. Guia de configuração do ambiente em evolução e deploy na AWS planejado.
 
 ---
 
 ## ✨ Principais funcionalidades
 
-- Gerenciamento de clientes.
+- Cadastro, consulta, atualização e exclusão de clientes.
 - Gerenciamento de produtos e categorias.
-- Controle de estoque.
-- Criação e gerenciamento de ordens de serviço.
-- Consulta de ordens por ID e status.
-- Atualização de status das ordens.
-- Comunicação síncrona entre microsserviços.
-- Autenticação e autorização centralizadas.
-- Descoberta dinâmica de serviços.
-- Centralização do acesso às APIs através de API Gateway.
-- Validação de dados e tratamento global de exceções.
-- Configuração de ambientes DEV e PROD.
-- Testes automatizados.
-- Conteinerização com Docker e Docker Compose.
-- Documentação interativa das APIs centralizada no API Gateway.
-- Tratamento de falhas na comunicação entre microsserviços.
+- Consulta e atualização de estoque, com inicialização automática ao cadastrar um produto.
+- Criação de ordens de serviço com consulta de clientes e produtos em outros microsserviços.
+- Cálculo do valor total da ordem a partir do preço unitário e da quantidade dos itens.
+- Consulta paginada de ordens, com filtros por status e nome do cliente, e atualização de status.
+- Autenticação centralizada e autorização por permissões.
+- Descoberta dinâmica de serviços e roteamento por API Gateway.
+- Validação de dados, tratamento global de exceções e tratamento de falhas de comunicação.
+- Documentação interativa das APIs com Swagger UI.
 
 ---
 
@@ -54,121 +40,134 @@ automatizados e conteinerização.
 |---|---|
 | Linguagem | Java 25 |
 | Framework | Spring Boot 3.5 e 4.1 |
+| Microsserviços | Spring Cloud 2025.0 e 2025.1 |
 | Persistência | Spring Data JPA, Hibernate |
-| Microsserviços | Spring Cloud |
 | Service Discovery | Netflix Eureka |
-| API Gateway | Spring Cloud Gateway |
+| API Gateway | Spring Cloud Gateway, Spring WebFlux |
 | Comunicação | OpenFeign |
 | Segurança | Spring Security, OAuth2, JWT, Keycloak |
 | Banco de dados | PostgreSQL 17, H2 |
-| Testes | JUnit 5, Mockito, MockMvc |
+| Validação | Jakarta Bean Validation |
+| Testes | JUnit, Mockito, MockMvc |
 | Cobertura | JaCoCo |
+| Documentação | Swagger UI, OpenAPI 3, SpringDoc |
 | Infraestrutura | Docker, Docker Compose |
 | Build | Maven |
 | Versionamento | Git, GitHub |
 | Testes manuais | Postman, Swagger UI |
-| Documentação | Swagger UI, OpenAPI 3, SpringDoc |
 
 ---
 
 ## 🧭 Arquitetura do sistema
 
-O sistema é composto por três microsserviços de negócio
-e componentes de infraestrutura responsáveis pela
-descoberta de serviços, roteamento e segurança.
+O sistema é composto por três microsserviços de negócio e componentes de infraestrutura responsáveis pela descoberta de serviços, roteamento, segurança e persistência.
 
-### Componentes
+![diagram-msorderservice-architecture.png](docs/diagram-msorderservice-architecture.png)
 
-| Componente | Responsabilidade |
-|---|---|
-| Clients Service | Gerenciamento de clientes |
-| Products Service | Gerenciamento de produtos e estoque |
-| Order Service | Gerenciamento de ordens de serviço |
-| Eureka Server | Registro e descoberta de serviços |
-| API Gateway | Roteamento, centralização do acesso e documentação das APIs |
-| Keycloak | Autenticação e autorização |
-| PostgreSQL | Persistência de dados |
+### Componentes e documentação individual
+
+| Componente | Responsabilidade | Documentação |
+|---|---|---|
+| Clients Service | Gerenciamento de clientes, documentos e endereços | [README](msclients/README.md) |
+| Products Service | Gerenciamento de produtos, categorias e estoque | [README](msproducts/README.md) |
+| Order Service | Gerenciamento de ordens de serviço e integração entre APIs | [README](msorderservice/README.md) |
+| API Gateway | Roteamento, validação JWT e centralização do Swagger | [README](mscloudgateway/README.md) |
+| Eureka Server | Registro e descoberta de instâncias dos serviços | [README](mseurekaserver/README.md) |
+| Keycloak | Gerenciamento de identidades, autenticação e emissão de tokens | — |
+| PostgreSQL | Persistência de dados das APIs e do Keycloak | — |
 
 ### Comunicação entre microsserviços
 
-O Order Service utiliza OpenFeign para realizar
-comunicação síncrona com Clients Service e Products
-Service.
+As requisições externas são encaminhadas pelo Gateway ao microsserviço correspondente. O Gateway utiliza o Eureka para localizar as instâncias disponíveis.
 
-A descoberta dos serviços é realizada através do
-Netflix Eureka, evitando a necessidade de configurar
-endereços fixos para a comunicação entre as APIs.
+O Order Service utiliza OpenFeign para comunicação síncrona direta com Clients Service e Products Service, localizando as instâncias pelo nome do serviço. As chamadas internas não precisam passar pelo API Gateway.
+
+Na criação de uma ordem de serviço, o Order Service:
+
+1. Consulta o cliente pelo documento no Clients Service.
+2. Consulta os produtos pelo nome no Products Service.
+3. Utiliza os dados retornados pelos serviços, incluindo os preços cadastrados.
+4. Calcula o valor total e registra a ordem com status inicial `CREATED`.
 
 ### Tratamento de falhas na comunicação
 
-O Order Service possui tratamento centralizado das
-exceções do OpenFeign, permitindo retornar respostas
-HTTP padronizadas em situações como:
+O Order Service possui tratamento centralizado de exceções do OpenFeign para retornar respostas HTTP padronizadas:
 
-- Recursos não encontrados em serviços externos (404).
-- Falhas na comunicação com serviços externos (502).
-- Indisponibilidade de serviços (503).
-- Timeout de comunicação (504).
+| Código | Cenário |
+|---|---|
+| 404 | Recurso não encontrado em outro serviço |
+| 502 | Falha ou rejeição da requisição pelo serviço externo, conforme o tratamento implementado |
+| 503 | Serviço indisponível |
+| 504 | Timeout de comunicação identificado pelo handler |
+
 ---
 
-## 📐 Arquitetura e modelagem
+## 📐 Modelagem de domínio e persistência
 
-Cada microsserviço de negócio possui responsabilidades
-específicas e organização interna em camadas.
+Os microsserviços de negócio utilizam arquitetura em camadas:
 
 - **Controller:** exposição dos endpoints REST.
 - **Service:** implementação das regras de negócio.
 - **Repository:** acesso e persistência de dados.
 - **Entities:** representação do modelo de domínio.
-- **DTOs:** transporte e representação dos dados.
+- **DTOs:** transporte, representação e validação dos dados.
 - **Exception Handling:** tratamento global de exceções.
-- **Validation:** validação dos dados recebidos.
 
-Os microsserviços possuem bancos de dados lógicos
-independentes, mantendo a separação dos dados de
-cada domínio.
+![diagram-msorderservice-entities.png](docs/diagram-msorderservice-entities.png)
 
-No ambiente Docker local, esses bancos compartilham
-uma mesma instância PostgreSQL.
+
+### Separação dos dados
+
+Cada domínio possui seu próprio banco de dados lógico no ambiente Docker:
+
+| Banco | Responsabilidade |
+|---|---|
+| `clients_db` | Clientes, documentos e endereços |
+| `products_db` | Produtos, categorias e estoque |
+| `orderservice_db` | Ordens e itens |
+| `keycloak_db` | Persistência do Keycloak |
+
+Os quatro bancos compartilham uma única instância PostgreSQL no ambiente local conteinerizado. Não existem chaves estrangeiras entre bancos dos microsserviços.
+
+Os dados de cliente e produto necessários à ordem são obtidos por chamadas REST e armazenados no domínio de ordens. Dessa forma, alterações posteriores nos dados de origem não modificam automaticamente as informações já registradas na ordem.
 
 ---
 
 ## 🔐 Segurança
 
-A segurança da aplicação é baseada em OAuth2 e JWT,
-utilizando Keycloak como servidor de autorização.
+A segurança é baseada em OAuth2 e JWT, utilizando Keycloak como Authorization Server e Spring Security nas aplicações.
 
-### Authorization Server
+### Authorization Server — Keycloak
 
-O Keycloak é responsável por:
+- Gerenciamento de usuários, grupos e roles.
+- Autenticação de usuários e emissão de tokens JWT.
+- Autenticação de aplicações por Client Credentials.
 
-- Gerenciamento de usuários.
-- Gerenciamento de grupos e roles.
-- Autenticação de usuários.
-- Emissão de tokens JWT.
+### Resource Servers — Gateway e APIs
 
-### Resource Servers
+O API Gateway valida o token JWT das requisições protegidas. Os microsserviços de negócio também validam o token e aplicam as permissões específicas de seus recursos, a partir das roles do Keycloak.
 
-Os microsserviços utilizam Spring Security para:
+| Microsserviço | Permissão de leitura | Permissão de escrita |
+|---|---|---|
+| Clients Service | `CLIENT_READ` | `CLIENT_WRITE` |
+| Products Service | `PRODUCT_READ` | `PRODUCT_WRITE` |
+| Order Service | `ORDER_READ` | `ORDER_WRITE` |
 
-- Validação dos tokens JWT.
-- Controle de acesso aos recursos.
-- Autorização baseada em roles.
-- Proteção dos endpoints.
+### Comunicação autenticada entre microsserviços
 
-### Comunicação entre serviços
+O Order Service utiliza o fluxo **Client Credentials** para obter um token próprio no Keycloak. Um interceptor do OpenFeign acrescenta o token ao cabeçalho HTTP das chamadas para Clients Service e Products Service.
 
-A comunicação autenticada entre microsserviços utiliza
-o fluxo Client Credentials do OAuth2, permitindo a
-autenticação de aplicações sem depender diretamente
-das credenciais de um usuário.
+```http
+Authorization: Bearer <access_token>
+```
+
+Esse fluxo permite que aplicações se autentiquem sem depender diretamente das credenciais do usuário que iniciou a requisição.
 
 ---
 
 ## ⚙️ Perfis de execução
 
-O projeto utiliza perfis Spring para separar as
-configurações dos ambientes.
+O projeto utiliza perfis Spring para separar as configurações dos ambientes.
 
 | Configuração | DEV | PROD |
 |---|---|---|
@@ -178,28 +177,22 @@ configurações dos ambientes.
 | Eureka | Local | Docker |
 | Gateway | Local | Docker |
 
-O perfil DEV é utilizado por padrão.
-
-No ambiente Docker, o perfil PROD é ativado através
-da variável de ambiente:
+O perfil DEV é utilizado por padrão. No ambiente Docker, o perfil PROD é ativado por meio da variável de ambiente:
 
 ```yaml
 environment:
   SPRING_PROFILES_ACTIVE: prod
 ```
 
-O perfil PROD representa a configuração utilizada
-no ambiente conteinerizado local. A publicação em
-um ambiente de produção na AWS ainda está planejada.
+> O perfil PROD representa o ambiente conteinerizado local. A publicação em AWS ainda não foi realizada.
 
 ---
 
 ## 🐳 Infraestrutura Docker
 
-O Docker Compose é utilizado para gerenciar os
-containers das aplicações e da infraestrutura.
+O Docker Compose é utilizado para executar de forma integrada as aplicações e os componentes de infraestrutura.
 
-### Serviços e portas
+### Serviços e portas de acesso local
 
 | Serviço | Porta externa |
 |---|---|
@@ -211,106 +204,98 @@ containers das aplicações e da infraestrutura.
 | Eureka Server | 8761 |
 | PostgreSQL | 5433 |
 
-### Requisitos
+### Pré-requisitos
 
 - Java 25.
 - Maven.
-- Docker.
-- Docker Compose.
+- Docker e Docker Compose.
 
-### Clonando o repositório
+### Clonar o repositório
 
 ```bash
 git clone https://github.com/romulomotadev/portfolio-msorderservice-v2.git
-
 cd portfolio-msorderservice-v2
 ```
 
-### Configuração do ambiente
+### Preparar e executar o ambiente
 
-A aplicação utiliza variáveis de ambiente para
-configuração de credenciais e integração com
-serviços externos.
+Antes de iniciar os containers, é necessário:
 
-Os procedimentos completos para configuração
-dos bancos de dados, importação do realm Keycloak,
-geração dos arquivos JAR e construção das imagens
-Docker estão em documentação.
+1. Configurar as variáveis de ambiente e credenciais utilizadas pelo Docker Compose.
+2. Preparar os bancos de dados lógicos do PostgreSQL e configurar o realm, clients e roles no Keycloak.
+3. Gerar os arquivos JAR das aplicações com `mvn clean package`, no diretório de cada aplicação.
+4. Construir as imagens Docker com os nomes e tags referenciados pelo Compose, de acordo com os Dockerfiles.
 
-Após a configuração do ambiente e construção
-das imagens, os containers podem ser iniciados
-através do comando:
+O guia detalhado de configuração do Keycloak e da preparação inicial do ambiente ainda está em elaboração.
+
+Após preparar a infraestrutura e as imagens, execute no diretório que contém o arquivo Docker Compose:
 
 ```bash
 docker compose up -d
 ```
 
-Verificar os containers:
+| Operação | Comando |
+|---|---|
+| Verificar os containers | `docker compose ps` |
+| Acompanhar os logs | `docker compose logs -f` |
+| Parar o ambiente | `docker compose down` |
 
-```bash
-docker compose ps
-```
-
-Visualizar os logs:
-
-```bash
-docker compose logs -f
-```
-
-Parar o ambiente:
-
-```bash
-docker compose down
-```
-
-### Acesso aos componentes
+### Acesso local aos componentes
 
 - API Gateway: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
 - Eureka Dashboard: http://localhost:8761
 - Keycloak: http://localhost:8081
-- Swagger UI: http://localhost:8080/swagger-ui/index.html
 
 ---
 
 ## 🧪 Qualidade de software
 
-O projeto utiliza testes automatizados para validar
-regras de negócio e comportamentos das aplicações.
+O projeto utiliza testes automatizados para validar regras de negócio e comportamentos das aplicações.
 
-- Testes unitários da camada Service.
-- Testes da camada Repository.
-- Testes de integração nos serviços de clientes
-  e produtos.
-- Testes com JUnit 5, Mockito e MockMvc.
-- Relatórios de cobertura com JaCoCo.
-- Testes manuais de autenticação e autorização.
-- Validação manual dos ambientes DEV e PROD.
+- Testes unitários da camada Service com Mockito, incluindo simulação das respostas de serviços externos no Order Service.
+- Testes da camada Repository e testes de integração.
+- Testes de endpoints com MockMvc.
+- Relatórios de cobertura de código com JaCoCo.
+- Testes manuais de autenticação, autorização e dos ambientes DEV e PROD.
 
-Os testes automatizados podem ser executados
-individualmente no diretório de cada microsserviço:
+Para executar os testes de uma aplicação, acesse seu diretório e execute:
 
 ```bash
 mvn clean test
 ```
 
-A ampliação dos testes de integração do Order
-Service está prevista como melhoria futura.
+Nos microsserviços de negócio com JaCoCo configurado, a geração do relatório ocorre durante o empacotamento:
+
+```bash
+mvn clean package
+```
+
+Relatório: `target/jacoco-report/index.html`.
+
+A ampliação dos cenários de integração, especialmente do Order Service, permanece como melhoria futura.
 
 ---
 
 ## 📋 Documentação das APIs
 
-A documentação das APIs foi implementada utilizando Swagger UI, OpenAPI 3 e SpringDoc, permitindo consultar e testar os endpoints de forma interativa.
+As APIs possuem documentação interativa com Swagger UI, OpenAPI 3 e SpringDoc, incluindo endpoints, parâmetros, DTOs, exemplos, códigos HTTP e autenticação JWT.
 
 ### Swagger centralizado
 
-O API Gateway disponibiliza uma interface centralizada para acesso à documentação dos três microsserviços.
+**Acesso:** [Swagger UI — API Gateway](http://localhost:8080/swagger-ui/index.html)
 
-**Acesso:** http://localhost:8080/swagger-ui/index.html
+A interface permite selecionar a documentação do microsserviço desejado, informar um Bearer Token JWT e executar requisições pelo Gateway, selecionando o servidor correspondente.
 
-A interface permite selecionar a API desejada, realizar autenticação utilizando Bearer Token (JWT) e executar requisições através do API Gateway.
+### Rotas pelo API Gateway
 
-### Documentação individual
+| Microsserviço | Rotas principais |
+|---|---|
+| Clients Service | `/msclients/clients` |
+| Products Service | `/msproducts/products`, `/msproducts/category`, `/msproducts/stocks` |
+| Order Service | `/msorderservice/orders` |
+
+### Swagger individual
 
 | Microsserviço | Swagger UI |
 |---|---|
@@ -318,104 +303,42 @@ A interface permite selecionar a API desejada, realizar autenticação utilizand
 | Products Service | [Acessar](http://localhost:8083/swagger-ui/index.html) |
 | Order Service | [Acessar](http://localhost:8084/swagger-ui/index.html) |
 
-### Recursos documentados
-
-- Endpoints REST e suas operações.
-- Parâmetros de requisição.
-- DTOs e exemplos de dados.
-- Códigos de resposta HTTP.
-- Autenticação utilizando JWT.
-- Paginação e filtros.
-- Respostas de erro.
-
-### Progresso da documentação
-
-- [x] Documentação interativa com Swagger/OpenAPI.
-- [x] Centralização do Swagger no API Gateway.
-- [x] Validação do Swagger nos ambientes DEV e PROD.
-- [ ] Diagramas de arquitetura.
-- [ ] Diagramas de modelagem de dados.
-- [ ] Disponibilização das collections do Postman.
-- [ ] Guia completo de configuração do Keycloak.
-- [ ] Documentação individual dos microsserviços.
+A descrição detalhada das operações e das regras de negócio está disponível nos READMEs individuais e na documentação OpenAPI.
 
 ---
 
 ## 💡 Decisões técnicas e trade-offs
 
-### Arquitetura de microsserviços
-
-Permite separar responsabilidades e reduzir o
-acoplamento entre os domínios de negócio.
-
-Como contrapartida, aumenta a complexidade de
-infraestrutura, comunicação e testes de integração.
-
-### Comunicação síncrona com OpenFeign
-
-Simplifica a integração entre os serviços e permite
-obter respostas imediatas durante as operações.
-
-Entretanto, cria dependência da disponibilidade dos
-serviços envolvidos na comunicação.
-
-### Autenticação centralizada com Keycloak
-
-Centraliza o gerenciamento de identidades e
-responsabilidades de autenticação, evitando
-implementar essas funcionalidades em cada API.
-
-Como contrapartida, adiciona um componente de
-infraestrutura que precisa ser configurado e mantido.
-
-### Bancos de dados separados por serviço
-
-Mantém o isolamento lógico dos dados e reduz o
-acoplamento entre os domínios.
-
-Em contrapartida, operações envolvendo múltiplos
-serviços exigem maior atenção à consistência dos dados.
-
-### Docker Compose
-
-Facilita a execução integrada dos componentes
-e a reprodução do ambiente local.
-
-Não substitui soluções de infraestrutura e
-orquestração destinadas a ambientes de produção
-de maior escala.
+| Decisão | Benefício | Contrapartida |
+|---|---|---|
+| Arquitetura de microsserviços | Separação de responsabilidades e autonomia dos domínios | Maior complexidade de infraestrutura, integração e testes |
+| Comunicação síncrona com OpenFeign | Integração direta e respostas imediatas | Dependência da disponibilidade dos serviços consultados |
+| Keycloak e OAuth2 | Centralização de identidades e autenticação | Componente adicional de infraestrutura a configurar e manter |
+| Bancos lógicos separados por serviço | Isolamento de dados e menor acoplamento entre os domínios | Consistência entre serviços exige estratégias próprias |
+| Docker Compose | Execução integrada e reprodução do ambiente local | Não substitui uma estratégia de infraestrutura e orquestração para produção em maior escala |
 
 ---
 
 ## 🚀 Roadmap
 
-- [x] Tratamento de exceções do OpenFeign.
-- [x] Documentação Swagger/OpenAPI.
-- [x] Centralização do Swagger no API Gateway.
-- [x] Validação do Swagger nos ambientes DEV e PROD.
+### Implementação e documentação
 
-### Implementação
-
-- [x] Clients Service.
-- [x] Products Service.
-- [x] Order Service.
-- [x] Eureka Server.
-- [x] API Gateway.
-- [x] Integração com OpenFeign.
+- [x] Clients Service, Products Service e Order Service.
+- [x] Eureka Server e API Gateway.
+- [x] Integração síncrona com OpenFeign e tratamento de exceções.
 - [x] Segurança com Keycloak.
-- [x] Persistência com PostgreSQL.
-- [x] Testes automatizados iniciais.
+- [x] Persistência com PostgreSQL e perfis DEV e PROD.
+- [x] Testes automatizados iniciais e validação manual dos ambientes.
 - [x] Docker e Docker Compose.
-- [x] Configuração dos perfis DEV e PROD.
-- [x] Validação manual dos ambientes.
-
+- [x] Swagger/OpenAPI individual e centralizado no Gateway.
+- [x] Validação do Swagger em DEV e PROD.
+- [x] Documentação individual dos microsserviços.
+- [x] Diagrama de arquitetura e diagrama de entidades.
 
 ### Próximas etapas
 
-- [ ] Documentação individual dos microsserviços.
-- [ ] Diagrama de arquitetura.
-- [ ] Diagramas de modelagem de dados.
-- [ ] Finalização da documentação técnica.
+- [ ] Guia completo de configuração inicial do ambiente e do Keycloak.
+- [ ] Disponibilização das collections do Postman.
 - [ ] Deploy na AWS.
 
 ### Melhorias futuras
@@ -427,12 +350,17 @@ de maior escala.
 
 ---
 
+## 📄 Licença
+
+Este projeto está licenciado sob a [licença MIT](LICENSE).
+
+---
+
 ## 👨‍💻 Autor
 
 **Rômulo Mota**
 
-Desenvolvedor Backend Java Júnior, com foco em
-Java, Spring Boot, APIs REST e microsserviços.
+Desenvolvedor Backend Java Júnior, com foco em Java, Spring Boot, APIs REST e microsserviços.
 
 - [LinkedIn](https://linkedin.com/in/romulomotadev)
 - [GitHub](https://github.com/romulomotadev)
