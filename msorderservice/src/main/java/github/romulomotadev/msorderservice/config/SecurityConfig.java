@@ -59,6 +59,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/orders/**")
                         .hasAuthority("ORDER_WRITE")
 
+                        .requestMatchers(HttpMethod.PUT, "/orders/**")
+                        .hasAuthority("ORDER_WRITE")
+
 
                         .anyRequest().authenticated() // Qualquer requisição precisa estar autenticada.
                 )

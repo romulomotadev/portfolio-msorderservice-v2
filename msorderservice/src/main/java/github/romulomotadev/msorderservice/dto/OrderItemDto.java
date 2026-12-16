@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import github.romulomotadev.msorderservice.entities.OrderItem;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,6 +27,7 @@ public class OrderItemDto {
 
     @Schema(description = "Quantidade de unidades do produto", example = "2")
     @Positive(message = "Quantity must be positive")
+    @NotNull(message = "Quantity is required")
     private Integer quantity;
 
     @Schema(description = "Preço unitário do produto", example = "699.00",

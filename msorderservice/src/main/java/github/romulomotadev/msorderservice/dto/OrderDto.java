@@ -7,7 +7,9 @@ import github.romulomotadev.msorderservice.entities.Order;
 import github.romulomotadev.msorderservice.entities.OrderItem;
 import github.romulomotadev.msorderservice.entities.RequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -25,10 +27,12 @@ public class OrderDto {
             accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
-    @Schema(description = "Nome completo do cliente", example = "João da Silva")
+    @Schema(description = "Nome completo do cliente", example = "João da Silva",
+            accessMode = Schema.AccessMode.READ_ONLY)
     private String clientName;
 
     @Schema(description = "Documento de identificação do cliente", example = "12345678900")
+    @NotBlank(message = "Client document is required")
     private String clientDocument;
 
     @Schema(description = "Data e horário de criação da ordem de serviço", example = "2026-12-09T10:30:00",
@@ -47,6 +51,8 @@ public class OrderDto {
     @Schema(description = "Lista de produtos e suas respectivas quantidades na ordem de serviço")
     @JsonProperty("orderItems")
     @JsonAlias({"items", "orderItems", "orderItem"})
+    @NotEmpty(message = "Order must contain at least one item")
+    @Valid
     private List<OrderItemDto> orderItem = new ArrayList<>();
 
 

@@ -16,7 +16,7 @@ public class PersonResponseDto {
             accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
-    @Schema(description = "Tipo de pessoa, física ou jurídica", example = "PF")
+    @Schema(description = "Tipo de pessoa, física ou jurídica", example = "NATURAL_PERSON")
     private String type;
 
     @Schema(description = "Documento de identificação da pessoa, CPF ou CNPJ", example = "12345678900")
