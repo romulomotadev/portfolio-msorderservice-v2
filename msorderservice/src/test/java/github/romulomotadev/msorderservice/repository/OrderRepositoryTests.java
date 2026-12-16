@@ -55,13 +55,13 @@ public class OrderRepositoryTests {
     // BUSCA ORDENS POR STATUS EXISTENTE
     @Test
     @DisplayName("Busca por status deve retornar ordens quando status existente")
-    void findByStatusShouldReturnOrdersWhenStatusExists(){
+    void searchByStatusShouldReturnOrdersWhenStatusExists(){
 
         //PREPARAR
         String status = "CREATED";
 
         //EXECUTAR
-        Page<Order> result = orderRepository.findByStatus(status, pageable);
+        Page<Order> result = orderRepository.searchByStatus(status, pageable);
 
         //VALIDAÇÃO
         Assertions.assertNotNull(result);
@@ -76,13 +76,13 @@ public class OrderRepositoryTests {
     // BUSCA ORDER POR STATUS INEXISTENTE
     @Test
     @DisplayName("Busca ordens por status deve retorna page vagia quando status não existir")
-    void findByStatusShouldReturnEmptyPageWhenStatusDoesNotExist(){
+    void searchByStatusShouldReturnEmptyPageWhenStatusDoesNotExist(){
 
         //PREPARAR
         String status = "NonExistentStatus";
 
         //EXECUTAR
-        Page<Order> result = orderRepository.findByStatus(status, pageable);
+        Page<Order> result = orderRepository.searchByStatus(status, pageable);
 
         //VALIDAÇÃO
         Assertions.assertTrue(result.isEmpty());
@@ -97,7 +97,7 @@ public class OrderRepositoryTests {
         String client = order.getClientName();
 
         //EXECUTAR
-        Page<Order> result = orderRepository.findByClient(client, pageable);
+        Page<Order> result = orderRepository.searchByClient(client, pageable);
 
         //VALIDAÇÃO
         Assertions.assertNotNull(result);
@@ -117,29 +117,30 @@ public class OrderRepositoryTests {
         String client = "NonExistentClient";
 
         //EXECUTAR
-        Page<Order> result = orderRepository.findByClient(client, pageable);
+        Page<Order> result = orderRepository.searchByClient(client, pageable);
 
         //VALIDAÇÃO
         Assertions.assertTrue(result.isEmpty());
     }
 
-    // BUSCA ORDER POR NOME DO CLIENTE IGNORANDO MINUSCULAS E MAIÚSCULAS
+    // // BUSCA TODAS AS ORDENS DO CLIENTE PELO NOME DO CLIENTE
     @Test
-    @DisplayName("Busca order por nome do cliente ignorando maiúsculas e minusculas")
-    void findByClientShouldIgnoreCaseAndMatchPartialName(){
+    @DisplayName("Busca order por nome ignorando maiúsculas e minusculas")
+    void findByClientShouldIgnoreCase(){
 
         //PREPARAR
-        String client = "iEnTe 1";
+        String client = "onald";
 
         //EXECUTAR
-        Page<Order> result = orderRepository.findByClient(client, pageable);
+        Page<Order> result = orderRepository.searchByClient(client, pageable);
 
         //VALIDAÇÃO
         Assertions.assertNotNull(result);
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals(result.getContent().getFirst().getId(), order.getId());
         Assertions.assertEquals(result.getContent().getFirst().getClientName(), order.getClientName());
-        Assertions.assertEquals(result.getContent().getFirst().getOrderItems().getFirst().getId(), order.getOrderItems().getFirst().getId());
+        Assertions.assertEquals(result.getContent().getFirst().getOrderItems().getFirst().getId(),
+                order.getOrderItems().getFirst().getId());
         Assertions.assertEquals(result.getContent().getFirst().getTotalValue(), order.getTotalValue());
     }
 

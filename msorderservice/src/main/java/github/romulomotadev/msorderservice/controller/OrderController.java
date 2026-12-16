@@ -115,7 +115,7 @@ public class OrderController {
             })
     @GetMapping("/status")
     public ResponseEntity<Page<OrderDto>> findByStatus(@RequestParam("status") String status, @ParameterObject Pageable pageable){
-        Page<OrderDto> orderDtoPage = orderService.findByStatus(status, pageable);
+        Page<OrderDto> orderDtoPage = orderService.searchByStatus(status, pageable);
         return ResponseEntity.ok(orderDtoPage);
     }
 
@@ -131,7 +131,7 @@ public class OrderController {
             })
     @GetMapping("/clientName")
     public ResponseEntity<Page<OrderDto>> findByClient(@RequestParam("clientName") String clientName, @ParameterObject Pageable pageable){
-        Page<OrderDto> orderDtoPage = orderService.findByClient(clientName, pageable);
+        Page<OrderDto> orderDtoPage = orderService.searchByClient(clientName, pageable);
         return ResponseEntity.ok(orderDtoPage);
     }
 

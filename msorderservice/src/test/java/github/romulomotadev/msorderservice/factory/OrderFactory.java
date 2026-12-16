@@ -10,18 +10,24 @@ import java.util.List;
 
 public class OrderFactory {
 
-    public static Order createOrder(){
+    public static Order createOrder() {
 
         Order order = new Order();
         order.setId(1L);
-        order.setClientName("Cliente 1");
-        order.setClientDocument("123456789");
+        order.setClientName("Ronaldo");
+        order.setClientDocument("111.111.111-11");
         order.setCreationDate(LocalDateTime.now());
-        order.setTotalValue(10.00);
+        order.setTotalValue(100.0);
         order.setRequestStatus(RequestStatus.CREATED);
 
         List<OrderItem> orderItems = new ArrayList<>();
-        orderItems.add(OrderItemFactory.createdOrderItem());
+
+        OrderItem orderItem =
+                OrderItemFactory.createdOrderItem();
+
+        orderItem.setOrder(order);
+        orderItems.add(orderItem);
+
         order.setOrderItems(orderItems);
 
         return order;

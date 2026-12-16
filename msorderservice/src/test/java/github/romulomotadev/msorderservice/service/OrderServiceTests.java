@@ -20,7 +20,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import java.util.List;
 import java.util.Optional;
@@ -248,11 +247,11 @@ public class OrderServiceTests {
     void findByStatusShouldReturnPageOrderDtoByStatus(){
 
         //PREPARAR
-        when(orderRepository.findByStatus(eq(status), any(Pageable.class))).thenReturn(pageOrder);
+        when(orderRepository.searchByStatus(eq(status), any(Pageable.class))).thenReturn(pageOrder);
         Pageable pageable = PageRequest.of(0, 10);
 
         //EXECUTAR
-        Page<OrderDto> pageResult = orderService.findByStatus(status, pageable);
+        Page<OrderDto> pageResult = orderService.searchByStatus(status, pageable);
 
         //VALIDA
         assertNotNull(pageResult);
@@ -267,11 +266,11 @@ public class OrderServiceTests {
     void findByClientShouldRetornPageOrderDtosByNameClient(){
 
         //PREPARAR
-        when(orderRepository.findByClient(eq(nameClient), any(Pageable.class))).thenReturn(pageOrder);
+        when(orderRepository.searchByClient(eq(nameClient), any(Pageable.class))).thenReturn(pageOrder);
         Pageable pageable = PageRequest.of(0, 10);
 
         //EXECUTAR
-        Page<OrderDto> pageResult = orderService.findByClient(nameClient, pageable);
+        Page<OrderDto> pageResult = orderService.searchByClient(nameClient, pageable);
 
         //VALIDAR
         assertNotNull(pageResult);
@@ -342,5 +341,167 @@ public class OrderServiceTests {
 
         verify(orderRepository, times(1)).findById(orderIdNotExisting);
         verify(orderRepository, never()).save(any());
+    }
+
+
+    //============ POST ===============//
+
+    @Test
+    @DisplayName("createOrder deve criar e retornar OrderDto com sucesso")
+    void createOrderShouldReturnOrderDtoWhenDataIsValid() {
+
+        // PREPARAR
+        OrderDto request = new OrderDto();
+        request.setClientDocument(documentExisting);
+
+        OrderItemDto item = new OrderItemDto();
+        item.setProductName(productNameExisting);
+        item.setQuantity(2);
+
+        request.getOrderItem().add(item);
+
+        when(clientResponse.findByPersonDocument(documentExisting)).thenReturn(ResponseEntity.ok(clientResponseDto));
+        when(productResponse.findByNameIgnoreCase(productNameExisting)).thenReturn(ResponseEntity.ok(productResponseDto));
+
+
+        /*O thenAnswer() permite recuperar o objeto que o próprio service enviou ao repository.
+        Dessa forma, simula a geração do ID pelo banco de dados, preservando os dados efetivamente processados pelo
+        método para testar se o service realmente calculou o valor total da ordem*/
+        when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> {
+                    Order savedOrder = invocation.getArgument(0);
+                    savedOrder.setId(orderIdExisting);
+                    return savedOrder;
+                });
+
+        // EXECUTAR
+        OrderDto result = orderService.createOrder(request);
+
+        // VALIDAR
+        assertNotNull(result);
+        assertEquals(orderIdExisting, result.getId());
+        assertEquals("Ronaldo", result.getClientName());
+        assertEquals(documentExisting, result.getClientDocument());
+        assertEquals(RequestStatus.CREATED, result.getRequestStatus());
+        assertNotNull(result.getCreationDate());
+
+        assertEquals(1, result.getOrderItem().size());
+        assertEquals(productNameExisting, result.getOrderItem().getFirst().getProductName());
+        assertEquals(2, result.getOrderItem().getFirst().getQuantity());
+        assertEquals(100.0, result.getOrderItem().getFirst().getUnitPrice(), 0.001);
+        assertEquals(200.0, result.getTotalValue(), 0.001);
+
+        verify(clientResponse).findByPersonDocument(documentExisting);
+        verify(productResponse).findByNameIgnoreCase(productNameExisting);
+        verify(orderRepository).save(any(Order.class));
+    }
+
+    // PRODUTO INEXISTENTE
+    @Test
+    @DisplayName("createOrder deve lançar ResourceNotFoundException quando produto não existir")
+    void createOrderShouldThrowResourceNotFoundExceptionWhenProductDoesNotExist() {
+
+        // PREPARAR
+        OrderDto request = new OrderDto();
+        request.setClientDocument(documentExisting);
+
+        OrderItemDto item = new OrderItemDto();
+        item.setProductName(productNameNotExisting);
+        item.setQuantity(1);
+
+        request.getOrderItem().add(item);
+
+        when(clientResponse.findByPersonDocument(documentExisting)).thenReturn(ResponseEntity.ok(clientResponseDto));
+        when(productResponse.findByNameIgnoreCase(productNameNotExisting))
+                .thenReturn(ResponseEntity.<ProductResponseDto>ok(null));
+
+        // EXECUTAR + VALIDAR
+        assertThrows(ResourceNotFoundException.class,
+                () -> orderService.createOrder(request));
+
+        verify(clientResponse).findByPersonDocument(documentExisting);
+        verify(productResponse).findByNameIgnoreCase(productNameNotExisting);
+        verifyNoInteractions(orderRepository);
+    }
+
+    // QUANTIDADE NULA
+    @Test
+    @DisplayName("createOrder deve lançar IllegalArgumentException quando quantidade for nula")
+    void createOrderShouldThrowIllegalArgumentExceptionWhenQuantityIsNull() {
+
+        // PREPARAR
+        OrderDto request = new OrderDto();
+        request.setClientDocument(documentExisting);
+
+        OrderItemDto item = new OrderItemDto();
+        item.setProductName(productNameExisting);
+        item.setQuantity(null);
+
+        request.getOrderItem().add(item);
+
+        when(clientResponse.findByPersonDocument(documentExisting)).thenReturn(ResponseEntity.ok(clientResponseDto));
+        when(productResponse.findByNameIgnoreCase(productNameExisting)).thenReturn(ResponseEntity.ok(productResponseDto));
+
+        // EXECUTAR + VALIDAR
+        assertThrows(IllegalArgumentException.class,
+                () -> orderService.createOrder(request));
+
+        verify(clientResponse).findByPersonDocument(documentExisting);
+        verify(productResponse).findByNameIgnoreCase(productNameExisting);
+        verifyNoInteractions(orderRepository);
+    }
+
+    //QUANTIDADE IGUAL A ZERO
+    @Test
+    @DisplayName("createOrder deve lançar IllegalArgumentException quando quantidade for zero")
+    void createOrderShouldThrowIllegalArgumentExceptionWhenQuantityIsZero() {
+
+        // PREPARAR
+        OrderDto request = new OrderDto();
+        request.setClientDocument(documentExisting);
+
+        OrderItemDto item = new OrderItemDto();
+        item.setProductName(productNameExisting);
+        item.setQuantity(0);
+
+        request.getOrderItem().add(item);
+
+        when(clientResponse.findByPersonDocument(documentExisting)).thenReturn(ResponseEntity.ok(clientResponseDto));
+        when(productResponse.findByNameIgnoreCase(productNameExisting)).thenReturn(ResponseEntity.ok(productResponseDto));
+
+        // EXECUTAR + VALIDAR
+        assertThrows(IllegalArgumentException.class,
+                () -> orderService.createOrder(request));
+
+        verify(clientResponse).findByPersonDocument(documentExisting);
+        verify(productResponse).findByNameIgnoreCase(productNameExisting);
+        verifyNoInteractions(orderRepository);
+    }
+
+    //QUANTIDADE NEGATIVA
+    @Test
+    @DisplayName("createOrder deve lançar IllegalArgumentException quando quantidade for negativa")
+    void createOrderShouldThrowIllegalArgumentExceptionWhenQuantityIsNegative() {
+
+        // PREPARAR
+        OrderDto request = new OrderDto();
+        request.setClientDocument(documentExisting);
+
+        OrderItemDto item = new OrderItemDto();
+        item.setProductName(productNameExisting);
+        item.setQuantity(-1);
+
+        request.getOrderItem().add(item);
+
+        when(clientResponse.findByPersonDocument(documentExisting)).thenReturn(ResponseEntity.ok(clientResponseDto));
+        when(productResponse.findByNameIgnoreCase(productNameExisting)).thenReturn(ResponseEntity.ok(productResponseDto));
+
+        // EXECUTAR + VALIDAR
+        assertThrows(IllegalArgumentException.class,
+                () -> orderService.createOrder(request));
+
+        verify(clientResponse).findByPersonDocument(documentExisting);
+        verify(productResponse).findByNameIgnoreCase(productNameExisting);
+        verifyNoInteractions(orderRepository);
     }
 }

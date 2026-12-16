@@ -6,6 +6,7 @@ import github.romulomotadev.msorderservice.config.KeycloakJwtConverter;
 import github.romulomotadev.msorderservice.config.SecurityConfig;
 import github.romulomotadev.msorderservice.dto.*;
 import github.romulomotadev.msorderservice.entities.Order;
+import github.romulomotadev.msorderservice.entities.RequestStatus;
 import github.romulomotadev.msorderservice.exception.exceptions.ResourceNotFoundException;
 import github.romulomotadev.msorderservice.factory.ClientDataResponseDtoFactory;
 import github.romulomotadev.msorderservice.factory.OrderFactory;
@@ -272,7 +273,7 @@ public class OrderControllerTests {
     void findAllOrdensByStatusShouldReturnPageOfOrdersDTO() throws Exception {
 
         //PREPARA - CHAMADA E RETORNO DO METODO
-        Mockito.when(orderService.findByStatus(ArgumentMatchers.eq(status), ArgumentMatchers.any())).thenReturn(orderDtoPage);
+        Mockito.when(orderService.searchByStatus(ArgumentMatchers.eq(status), ArgumentMatchers.any())).thenReturn(orderDtoPage);
 
         //EXECUTA - CHAMADA DO ENDPOINT
         ResultActions resultActions =
@@ -290,7 +291,7 @@ public class OrderControllerTests {
 
         //VERIFICAÇÃO
         Mockito.verify(orderService, Mockito.times(1))
-                .findByStatus(ArgumentMatchers.eq(status), ArgumentMatchers.any());
+                .searchByStatus(ArgumentMatchers.eq(status), ArgumentMatchers.any());
     }
 
     // BUSCA ORDENS PELO NOME DO CLIENTE
@@ -299,7 +300,7 @@ public class OrderControllerTests {
     void findAllOrdersByNameClientShouldReturnPageOfOrdersDTO() throws Exception {
 
         //PREPARA - CHAMADA E RETORNO DO METODO
-        Mockito.when(orderService.findByClient(ArgumentMatchers.eq(nameClient), ArgumentMatchers.any())).thenReturn(orderDtoPage);
+        Mockito.when(orderService.searchByClient(ArgumentMatchers.eq(nameClient), ArgumentMatchers.any())).thenReturn(orderDtoPage);
 
         //EXECUTA - CHAMADA DO ENDPOINT
         ResultActions resultActions =
@@ -317,7 +318,7 @@ public class OrderControllerTests {
 
         //VERIFICAÇÃO
         Mockito.verify(orderService, Mockito.times(1))
-                .findByClient(ArgumentMatchers.eq(nameClient), ArgumentMatchers.any());
+                .searchByClient(ArgumentMatchers.eq(nameClient), ArgumentMatchers.any());
     }
 
     //============ POST ===============//
@@ -379,6 +380,38 @@ public class OrderControllerTests {
 
 
     //============ PUT ===============//
+
+    @Test
+    @DisplayName("updateOrderStatus deve retornar 200 quando status for atualizado")
+    void updateOrderStatusShouldReturnOkWhenStatusIsValid() throws Exception {
+
+        // PREPARAR
+        OrderStatusDto response = new OrderStatusDto();
+        response.setStatus(RequestStatus.PROCESSING);
+
+        String jsonBody = """
+            {
+                "status": "PROCESSING"
+            }
+            """;
+
+
+        when(orderService.updateStatus(ArgumentMatchers.eq(1L), ArgumentMatchers.any(OrderStatusDto.class)))
+                .thenReturn(response);
+
+        // EXECUTAR + VALIDAR
+        mockMvc.perform(put("/orders/{id}/status", 1L)
+                        .with(jwt().authorities(
+                                new SimpleGrantedAuthority("ORDER_WRITE")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PROCESSING"));
+
+        Mockito.verify(orderService, Mockito.times(1))
+                .updateStatus(ArgumentMatchers.eq(1L), ArgumentMatchers.any(OrderStatusDto.class));
+    }
+
 
     // STATUS NAO EXISTENTE
     @Test

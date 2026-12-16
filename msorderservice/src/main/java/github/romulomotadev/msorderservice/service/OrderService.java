@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 
 @Service
@@ -79,15 +78,15 @@ public class OrderService {
 
     // BUSCA TODAS AS ORDEM PELO STATUS
     @Transactional(readOnly = true)
-    public Page<OrderDto> findByStatus(String status, Pageable pageable) {
-        Page<Order> ordersStatus = orderRepository.findByStatus(status, pageable);
+    public Page<OrderDto> searchByStatus(String status, Pageable pageable) {
+        Page<Order> ordersStatus = orderRepository.searchByStatus(status, pageable);
         return ordersStatus.map(OrderDto::new);
     }
 
-    // BUSCA TODAS AS ORDENS DO CLIENTE PELO NOME DO CLIENTE
+    // BUSCA ORDEM PELO NOME DO CLIENTE IGNORANDO MAIUSCULAS E MINUSCULAS
     @Transactional(readOnly = true)
-    public Page<OrderDto> findByClient(String clientName, Pageable pageable) {
-        Page<Order> ordersClient = orderRepository.findByClient(clientName, pageable);
+    public Page<OrderDto> searchByClient(String clientName, Pageable pageable) {
+        Page<Order> ordersClient = orderRepository.searchByClient(clientName, pageable);
         return ordersClient.map(OrderDto::new);
     }
 
